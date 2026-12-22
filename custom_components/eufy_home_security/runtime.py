@@ -306,6 +306,7 @@ def build_client(
     country: str | Sequence[str] = "",
     local_networks: Sequence[IPv4Network] | None = None,
     rtc: bool = False,
+    local_ports: dict[str, int] | None = None,
 ) -> EufySecurity:
     """Build a ``EufySecurity`` on the account store: the single construction site.
 
@@ -344,6 +345,7 @@ def build_client(
         timezone=hass.config.time_zone,
         local_networks=local_networks,
         rtc=rtc,
+        local_ports=local_ports,
     )
 
 

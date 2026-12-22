@@ -804,3 +804,10 @@ EXC_QUICK_RESPONSE_REJECTED: Final = "quick_response_rejected"
 EXC_QUICK_RESPONSE_NO_ANSWER: Final = "quick_response_no_answer"
 # The station could not be reached (session, key or cloud); see its repairs.
 EXC_QUICK_RESPONSE_UNREACHABLE: Final = "quick_response_unreachable"
+
+
+# Fork addition (WoRsTi07): pin one local UDP port per standalone station so a router
+# port forward to Home Assistant lets a camera behind a cellular carrier's NAT reach it.
+P2P_LOCAL_PORTS: Final[dict[str, int]] = {
+    "T86P25202622128F": 32109,  # Wohnwagen, 4G LTE Cam S330 (T86P2)
+}
