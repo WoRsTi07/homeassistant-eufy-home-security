@@ -180,6 +180,7 @@ from eufy_home_security import (
 )
 
 from . import detections, errors, runtime
+from .face_check import FaceChecker
 from .const import CONNECTION_LOSS_GRACE_SECONDS, DOMAIN, EVENT_EUFY_HOME_SECURITY
 
 if TYPE_CHECKING:
@@ -272,6 +273,8 @@ class EventRouter:
         # Per (station, device) serial, the sound sensor keys the platforms built.
         self._sound_keys: dict[tuple[str, str], tuple[str, ...]] = {}
         entry.async_on_unload(self._async_cancel_pending_losses)
+        # Fork patch: a person detection the station names only later (face_check.py).
+        self._faces = FaceChecker(hass, entry, self._async_redispatch_identified)
 
     def sound_detection_keys(
         self, station: Station, device_sn: str, kind: DeviceKind | None
@@ -731,6 +734,8 @@ class EventRouter:
                     detections.device_signal(self._entry.entry_id, event.device_sn),
                     event,
                 )
+                if event.authenticated:
+                    self._faces.async_detection(coordinator.station, event)
                 return
         if upgrade:
             # An enrichment no device entity consumes is no new detection: no fallback.
@@ -760,6 +765,18 @@ class EventRouter:
                 self._fallback_reason(event, coordinator),
             )
         self._fire_fallback(event, coordinator)
+
+    @callback
+    def _async_redispatch_identified(self, event: SecurityEvent) -> None:
+        """Dispatch a detection the face check found a known person in (face_check.py)."""
+        if not self._consuming or event.device_sn is None:
+            return
+        self._note_delivered(event)
+        async_dispatcher_send(
+            self._hass,
+            detections.device_signal(self._entry.entry_id, event.device_sn),
+            event,
+        )
 
     def _note_delivered(self, event: SecurityEvent) -> None:
         """Remember the rank of a device detection dispatched for its occurrence."""
