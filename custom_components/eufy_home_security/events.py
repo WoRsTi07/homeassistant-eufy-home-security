@@ -646,6 +646,21 @@ class EventRouter:
                     "No snapshot for %s: a standalone device without a live stream is not woken",
                     redact_serial(event.device_sn),
                 )
+            elif (
+                coordinator.station.is_standalone
+                and event.authenticated
+                and event.record_id is None
+                and event.thumb_path is None
+                and event.picture_sources
+                and detections.detection_event_type(event) is not None
+            ):
+                # A standalone camera's push that carries its own picture (a 4G camera's
+                # pic_url): show that picture from the cloud. It never wakes the camera,
+                # which a camera behind a cellular carrier's NAT cannot answer anyway.
+                _LOGGER.debug(
+                    "Push picture requested for standalone %s", redact_serial(event.device_sn)
+                )
+                self._snapshots.async_request_event(coordinator.station, event)
             elif detections.standalone_image_wanted(
                 coordinator.station, paired[event.device_sn], event
             ):
