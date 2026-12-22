@@ -85,7 +85,7 @@ const PRESET_SLOTS = 5;
 // A press held this long on a preset tile asks to replace that preset with the current view
 const HOLD_MS = 600;
 // Sections under the picture, as tabs: id, label, icon. One open at a time; pressing the open one closes it.
-const SECTIONS = [['history', 'History', 'mdi:history'], ['settings', 'Settings', 'mdi:cog-outline']];
+const SECTIONS = [['history', 'Verlauf', 'mdi:history'], ['settings', 'Einstellungen', 'mdi:cog-outline']];
 // The dropdown key of the camera list (several cameras); never a setting key (those are library keys)
 const CAM_DD = '__cam';
 // Picture shape: `picture` auto | landscape | portrait. Landscape is a 16:9 frame filled edge to edge; portrait
@@ -148,10 +148,10 @@ const VIDEO_EXT = /^(mp4|m4v|webm|mov)$/i;
 // History sub-tabs: id, label, icon, text when empty. A file's kind decides its sub-tab (histTab); Station lists the
 // recordings on the HomeBase's own storage instead (STATION_WS).
 const HIST_TABS = [
-  ['events', 'Events', 'mdi:motion-sensor', 'No saved events'],
-  ['captures', 'Captures', 'mdi:camera-iris', 'No saved captures'],
-  ['presets', 'Presets', 'mdi:crosshairs-gps', 'No saved preset pictures'],
-  ['station', 'Station', 'mdi:harddisk', 'No recordings on the station'],
+  ['events', 'Ereignisse', 'mdi:motion-sensor', 'Noch keine gespeicherten Ereignisse'],
+  ['captures', 'Schnappschüsse', 'mdi:camera-iris', 'Noch keine Schnappschüsse'],
+  ['presets', 'Positionen', 'mdi:crosshairs-gps', 'Keine Positionsbilder'],
+  ['station', 'HomeBase', 'mdi:harddisk', 'Keine Aufnahmen auf der HomeBase'],
 ];
 // The integration's websocket commands for the station's recordings: the list, and one recording fetched from the
 // station into the history folder ({media_content_id, url, parts: the MP4s it is stored as}; Save)
@@ -195,9 +195,9 @@ const STATION_SUPPORT = new Map();
 const THUMB_BAD = new Set();
 const histTab = kind => (kind === 'live' ? 'captures' : (/^preset_\d+$/.test(kind) ? 'presets' : 'events'));
 const KINDS = {
-  motion: ['Motion', 'mdi:motion-sensor'], person: ['Person', 'mdi:account'], identified_person: ['Known person', 'mdi:account-check'],
-  stranger: ['Stranger', 'mdi:account-question'], pet: ['Pet', 'mdi:paw'], vehicle: ['Vehicle', 'mdi:car'],
-  event: ['Event', 'mdi:image-outline'], live: ['Snapshot', 'mdi:camera-iris'],
+  motion: ['Bewegung', 'mdi:motion-sensor'], person: ['Person', 'mdi:account'], identified_person: ['Bekannte Person', 'mdi:account-check'],
+  stranger: ['Fremde Person', 'mdi:account-question'], pet: ['Haustier', 'mdi:paw'], vehicle: ['Fahrzeug', 'mdi:car'],
+  event: ['Ereignis', 'mdi:image-outline'], live: ['Schnappschuss', 'mdi:camera-iris'],
 };
 
 // translation_key -> role, for the eufy_home_security integration (controls the card places itself)
@@ -209,8 +209,8 @@ const ROLES = {
   motion_detected: 'motion', person_detected: 'person', pet_detected: 'pet', vehicle_detected: 'vehicle',
 };
 // Detection sensors in badge priority
-const DETECT = [['person', 'Person', 'mdi:account'], ['vehicle', 'Vehicle', 'mdi:car'], ['pet', 'Pet', 'mdi:paw'], ['motion', 'Motion', 'mdi:motion-sensor']];
-const EVENT_WORD = { motion: 'Motion', person: 'Person', identified_person: 'Known person', stranger: 'Stranger', pet: 'Pet', vehicle: 'Vehicle' };
+const DETECT = [['person', 'Person erkannt', 'mdi:account'], ['vehicle', 'Fahrzeug erkannt', 'mdi:car'], ['pet', 'Haustier erkannt', 'mdi:paw'], ['motion', 'Bewegung erkannt', 'mdi:motion-sensor']];
+const EVENT_WORD = { motion: 'Bewegung', person: 'Person', identified_person: 'Bekannte Person', stranger: 'Fremde Person', pet: 'Haustier', vehicle: 'Fahrzeug' };
 
 // ---- Settings rows: every select/number/switch of the camera's device, keyed by the library's setting key ----
 // A lamp is a light keyed by its switch setting's key (on and off only, like a switch); an older install's
@@ -2867,10 +2867,10 @@ class EufyCameraCard extends HTMLElement {
   _ago(ms) {
     const s = (Date.now() - ms) / 1000;
     if (isNaN(s)) return '';
-    if (s < 60) return 'now';
-    if (s < 3600) return `${Math.round(s / 60)} min ago`;
-    if (s < 86400) return `${Math.round(s / 3600)} h ago`;
-    return `${Math.round(s / 86400)} d ago`;
+    if (s < 60) return 'gerade eben';
+    if (s < 3600) return `vor ${Math.round(s / 60)} Min.`;
+    if (s < 86400) return `vor ${Math.round(s / 3600)} Std.`;
+    return `vor ${Math.round(s / 86400)} Tg.`;
   }
 
   _name(st) {
@@ -2974,13 +2974,13 @@ class EufyCameraCard extends HTMLElement {
     clearTimeout(this._ringT);
     if (ringing) this._ringT = setTimeout(() => { if (this.isConnected) this.render(); }, RING_MS - ringAge + 50);
     let word, wcls = '';
-    if (!avail) { word = 'Unavailable'; wcls = ' err'; }
-    else if (L && !L.video) { word = 'Starting live view'; wcls = ' pending'; }
-    else if (L) { word = L.continuous ? 'Live · continuous' : 'Live'; wcls = ' live'; }
-    else if (recording) { word = 'Recording'; wcls = ' live'; }
-    else if (ringing) { word = 'Ringing'; wcls = ' det'; }
+    if (!avail) { word = 'Nicht erreichbar'; wcls = ' err'; }
+    else if (L && !L.video) { word = 'Livebild startet …'; wcls = ' pending'; }
+    else if (L) { word = L.continuous ? 'Live · dauerhaft' : 'Live'; wcls = ' live'; }
+    else if (recording) { word = 'Nimmt auf'; wcls = ' live'; }
+    else if (ringing) { word = 'Es klingelt'; wcls = ' det'; }
     else if (active) { word = active[1]; wcls = ' det'; }
-    else word = 'Idle';
+    else word = 'Bereit';
     const detail = [];
     if (!L && !active && !ringing && !isNaN(ringMs) && (isNaN(evMs) || ringMs >= evMs)) detail.push(`Ring ${this._ago(ringMs)}`);
     else if (!L && !active && !ringing && evType && !isNaN(evMs)) detail.push(`${EVENT_WORD[evType] || human(evType)} ${this._ago(evMs)}`);
@@ -3241,7 +3241,7 @@ class EufyCameraCard extends HTMLElement {
     // While the controls are faded only the chip's red dot shows
     } else if (L && L.video) tl = `<span class="chip tl rec live" role="img" aria-label="${L.continuous ? 'Live, continuous' : 'Live'}"><i class="dot"></i><span>LIVE</span><span class="tv" data-tick></span></span>`;
     // The integration keeps no still until a detection or New still; it never wakes the camera for one
-    else if (!L && avail && still.err) tl = chip('tl', '', '<ha-icon icon="mdi:image-off-outline"></ha-icon><span>No still yet</span>', 'No still yet');
+    else if (!L && avail && still.err) tl = chip('tl', '', '<ha-icon icon="mdi:image-off-outline"></ha-icon><span>Noch kein Bild</span>', 'Noch kein Bild');
     // show_event: false drops the still's own chip (Event · 5 min ago, Snapshot) only
     else if (!L && avail && still.src && this._show('event')) {
       const t = srcKind === 'live' ? 'Snapshot' : `Event${isNaN(stillMs) ? '' : ` · ${this._ago(stillMs)}`}`;
@@ -3532,7 +3532,7 @@ class EufyCameraCard extends HTMLElement {
     const hShown = hList.slice(0, this._hn);
     const hRest = hList.length - hShown.length;
     const hMore = hRest > 0 ? `<button type="button" class="hmore" data-hmore data-focus="hmore"
-            aria-label="${escapeHtml(`Show ${Math.min(HISTORY_PAGE, hRest)} more, ${hShown.length} of ${hList.length} shown`)}"><ha-icon icon="mdi:chevron-double-right"></ha-icon><span>Show more</span></button>` : '';
+            aria-label="${escapeHtml(`Show ${Math.min(HISTORY_PAGE, hRest)} more, ${hShown.length} of ${hList.length} shown`)}"><ha-icon icon="mdi:chevron-double-right"></ha-icon><span>Mehr anzeigen</span></button>` : '';
     const hTab = HIST_TABS.find(t => t[0] === this._htab);
     const htabHtml = (t) => {
       const on = this._htab === t[0];
@@ -3584,7 +3584,7 @@ class EufyCameraCard extends HTMLElement {
     const sMsg = t => `<div class="slist msg" role="status"><div class="hmsg">${t}</div></div>`;
     // The next page of the station's list, as the list's last row (inside its scroll area)
     const sMore = S && S.more && !S.loading ? `<div class="srow smore" role="listitem"><button class="smb" type="button" data-smore data-focus="smore"
-            aria-label="${escapeHtml(`Show ${HISTORY_PAGE} more recordings${S.moreLoading ? ', loading from the station' : ''}`)}"${S.moreLoading ? ' aria-disabled="true"' : ''}>${S.moreLoading ? '<i class="spin sm" aria-hidden="true"></i>' : '<ha-icon icon="mdi:chevron-double-down"></ha-icon>'}<span>Show more</span></button></div>` : '';
+            aria-label="${escapeHtml(`Show ${HISTORY_PAGE} more recordings${S.moreLoading ? ', loading from the station' : ''}`)}"${S.moreLoading ? ' aria-disabled="true"' : ''}>${S.moreLoading ? '<i class="spin sm" aria-hidden="true"></i>' : '<ha-icon icon="mdi:chevron-double-down"></ha-icon>'}<span>Mehr anzeigen</span></button></div>` : '';
     const stationBody = !S || (!S.items && S.loading) ? sMsg('<i class="spin sm" aria-hidden="true"></i><span>Loading from the station…</span>')
       : (!S.items ? sMsg(`<ha-icon icon="mdi:alert-circle-outline"></ha-icon><span>${escapeHtml(S.err || 'Not loaded')}</span>`)
         : (!S.supported ? sMsg('<span>This camera keeps no recordings on a station</span>')
