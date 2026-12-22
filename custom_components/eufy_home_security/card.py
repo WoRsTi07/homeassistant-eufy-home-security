@@ -37,6 +37,8 @@ CARD_FILE: Final = _FRONTEND / "eufy-camera-card.js"
 CARD_URL: Final = f"/{DOMAIN}/eufy-camera-card.js"
 HOMEBASE_CARD_FILE: Final = _FRONTEND / "eufy-homebase-card.js"
 HOMEBASE_CARD_URL: Final = f"/{DOMAIN}/eufy-homebase-card.js"
+NETZ_CARD_FILE: Final = _FRONTEND / "eufy-netz-card.js"
+NETZ_CARD_URL: Final = f"/{DOMAIN}/eufy-netz-card.js"
 _RESOURCE_TYPE: Final = "module"
 _SERVED: HassKey[bool] = HassKey(f"{DOMAIN}_card_served")
 
@@ -53,6 +55,7 @@ class BundledCard:
 CARDS: Final = (
     BundledCard(CARD_FILE, CARD_URL, "camera card"),
     BundledCard(HOMEBASE_CARD_FILE, HOMEBASE_CARD_URL, "HomeBase card"),
+    BundledCard(NETZ_CARD_FILE, NETZ_CARD_URL, "Netz card"),
 )
 
 _TALKBACK_FILES: Final = ("eufy-talkback.js", "eufy-talkback-worklet.js")
