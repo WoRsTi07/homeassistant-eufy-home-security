@@ -61,7 +61,6 @@ from . import (
     talkback,
 )
 from .const import (
-    P2P_LOCAL_PORTS,
     ACCOUNT_DEVICE_NAME,
     BATTERY_KEY,
     BATTERY_TEMPERATURE_KEY,
@@ -324,7 +323,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: EufyConfigEntry) -> bool
         country=runtime.login_countries(hass, entry.options),
         local_networks=await runtime.async_local_networks(hass),
         rtc=entry.options.get(CONF_WEBRTC_STATIONS, False) is True,
-        local_ports=P2P_LOCAL_PORTS,
     )
     # The cloud push start, once setup has started it (below).
     push_start: list[asyncio.Task[None]] = []
