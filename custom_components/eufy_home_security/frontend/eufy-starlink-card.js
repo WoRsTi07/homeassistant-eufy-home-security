@@ -246,6 +246,8 @@ class EufyStarlinkCard extends HTMLElement {
   }
 }
 
-customElements.define('eufy-starlink-card', EufyStarlinkCard);
-window.customCards = window.customCards || [];
-window.customCards.push({ type: 'eufy-starlink-card', name: 'Starlink-Karte', description: 'Satellit, Schüssel, Router und Geräte als animiertes Schaubild' });
+if (!customElements.get('eufy-starlink-card')) {
+  customElements.define('eufy-starlink-card', EufyStarlinkCard);
+  window.customCards = window.customCards || [];
+  window.customCards.push({ type: 'eufy-starlink-card', name: 'Starlink-Karte', description: 'Satellit, Schüssel, Router und Geräte als animiertes Schaubild' });
+}
